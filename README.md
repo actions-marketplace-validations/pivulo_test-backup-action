@@ -56,7 +56,8 @@ You can also run it right after the job that takes your backup, or before a risk
         env:
           STATUS: ${{ steps.pivulo.outputs.status }}
           REPORT: ${{ steps.pivulo.outputs.report-url }}
-        run: echo "Restore test $STATUS: $REPORT"
+        run: |
+          echo "Restore test $STATUS: $REPORT"
 ```
 
 ## Notes

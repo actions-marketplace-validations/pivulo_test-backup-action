@@ -17,4 +17,5 @@ jobs:
       - if: always()
         env:
           STATUS: ${{ steps.pivulo.outputs.status }}
-        run: echo "Pivulo status: $STATUS"
+        run: |
+          echo "Pivulo status: $STATUS"
