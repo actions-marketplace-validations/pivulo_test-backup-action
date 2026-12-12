@@ -1,0 +1,53 @@
+name: Pivulo test backup
+description: Restore your latest database backup in Pivulo and fail the job when it does not restore.
+author: Pivulo
+branding:
+  icon: database
+  color: green
+inputs:
+  api-key:
+    description: Pivulo API key with "Read and run tests". Store it as a secret.
+    required: true
+  database:
+    description: Database name or ID in Pivulo.
+    required: true
+  timeout:
+    description: Longest wait for the result, such as 30m or 1h.
+    required: false
+    default: 30m
+  wait:
+    description: Wait for the result. Set to "false" to only start the test.
+    required: false
+    default: 'true'
+  cli-version:
+    description: Version of the pivulo npm package to run.
+    required: false
+    default: '1'
+outputs:
+  status:
+    description: passed, failed, error or timeout (queued or running when wait is false).
+    value: ${{ steps.test.outputs.status }}
+  run-id:
+    description: ID of the restore test.
+    value: ${{ steps.test.outputs.run-id }}
+  report-url:
+    description: Link to the test report in Pivulo.
+    value: ${{ steps.test.outputs.report-url }}
+  verify-url:
+    description: Public page that verifies the signed result (empty until the test is signed).
+    value: ${{ steps.test.outputs.verify-url }}
+runs:
+  using: composite
+  steps:
+    - id: test
+      shell: bash
+      env:
+        PIVULO_API_KEY: ${{ inputs.api-key }}
+        PIVULO_DATABASE: ${{ inputs.database }}
+        PIVULO_TIMEOUT: ${{ inputs.timeout }}
+        PIVULO_WAIT: ${{ inputs.wait }}
+        PIVULO_CLI_VERSION: ${{ inputs.cli-version }}
+      run: |
+        args=(test "$PIVULO_DATABASE")
+        if [ "$PIVULO_WAIT" != "false" ]; then args+=(--wait --timeout "$PIVULO_TIMEOUT"); fi
+        npx --yes "pivulo@${PIVULO_CLI_VERSION}" "${args[@]}"
